@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block titulo %}Relatórios{% endblock %}
+{% block titulo_pagina %}Relatórios e Estatísticas{% endblock %}
+{% block breadcrumb %}Admin › <span>Relatórios</span>{% endblock %}
+
+{% block conteudo %}
+
+<!-- Totais gerais -->
+<div class="stats-grid mb-2">
+  <div class="stat-card">
+    <div class="stat-icone">📊</div>
+    <div class="stat-info">
+      <div class="valor">{{ total_emprestimos }}</div>
+      <div class="label">Total de Empréstimos</div>
+    </div>
+  </div>
+  <div class="stat-card verde">
+    <div class="stat-icone">✅</div>
+    <div class="stat-info">
+      <div class="valor">{{ total_devolvidos }}</div>
+      <div class="label">Devolvidos</div>
+    </div>
+  </div>
+  <div class="stat-card laranja">
+    <div class="stat-icone">📖</div>
+    <div class="stat-info">
+      <div class="valor">{{ total_ativos }}</div>
+      <div class="label">Em Andamento</div>
+    </div>
+  </div>
+  <div class="stat-card vermelho">
+    <div class="stat-icone">⚠️</div>
+    <div class="stat-info">
+      <div class="valor">{{ atrasados | length }}</div>
+      <div class="label">Em Atraso</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-dois">
+
+  <!-- Top livros -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🏆 Livros Mais Emprestados</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      {% if top_livros %}
+        <div class="tabela-wrapper">
+          <table>
+            <thead><tr><th>#</th><th>Título</th><th>Autor</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for item in top_livros %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.titulo }}</td>
+                <td class="texto-suave">{{ item.autor }}</td>
+                <td><span class="badge badge-info">{{ item.total }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="vazio"><p>Sem dados ainda.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Top usuários -->
+  <div class="card">
+    <div class="card-header">
+      <h3>👥 Usuários Mais Ativos</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      {% if top_usuarios %}
+        <div class="tabela-wrapper">
+          <table>
+            <thead><tr><th>#</th><th>Nome</th><th>E-mail</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for item in top_usuarios %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.nome }}</td>
+                <td class="texto-suave" style="font-size:0.8rem;">{{ item.email }}</td>
+                <td><span class="badge badge-sucesso">{{ item.total }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="vazio"><p>Sem dados ainda.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Empréstimos em atraso -->
+{% if atrasados %}
+<div class="card mt-2">
+  <div class="card-header">
+    <h3>⚠️ Empréstimos em Atraso</h3>
+    <span class="badge badge-perigo">{{ atrasados | length }}</span>
+  </div>
+  <div class="tabela-wrapper">
+    <table>
+      <thead>
+        <tr><th>Livro</th><th>Aluno</th><th>Deveria ter retornado</th><th>Dias de Atraso</th></tr>
+      </thead>
+      <tbody>
+        {% for emp in atrasados %}
+        <tr>
+          <td>{{ emp.livro.titulo }}</td>
+          <td>{{ emp.usuario.nome }}</td>
+          <td>{{ emp.data_prevista.strftime('%d/%m/%Y') }}</td>
+          <td><span class="badge badge-perigo">{{ emp.dias_atraso() }} dia(s)</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Empréstimos por categoria -->
+{% if por_categoria %}
+<div class="card mt-2">
+  <div class="card-header">
+    <h3>📂 Empréstimos por Categoria</h3>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    <div class="tabela-wrapper">
+      <table>
+        <thead><tr><th>Categoria</th><th>Total de Empréstimos</th></tr></thead>
+        <tbody>
+          {% for item in por_categoria %}
+          <tr>
+            <td><span class="badge badge-info">{{ item.categoria }}</span></td>
+            <td>{{ item.total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

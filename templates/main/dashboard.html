@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dashboard{% endblock %}
+{% block titulo_pagina %}Dashboard{% endblock %}
+{% block breadcrumb %}<span>Início</span>{% endblock %}
+
+{% block conteudo %}
+
+<!-- Cards de estatísticas -->
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-icone">📚</div>
+    <div class="stat-info">
+      <div class="valor">{{ total_livros }}</div>
+      <div class="label">Livros no Acervo</div>
+    </div>
+  </div>
+
+  <div class="stat-card verde">
+    <div class="stat-icone">👥</div>
+    <div class="stat-info">
+      <div class="valor">{{ total_usuarios }}</div>
+      <div class="label">Usuários Ativos</div>
+    </div>
+  </div>
+
+  <div class="stat-card laranja">
+    <div class="stat-icone">🔖</div>
+    <div class="stat-info">
+      <div class="valor">{{ emprestimos_ativos }}</div>
+      <div class="label">Empréstimos Ativos</div>
+    </div>
+  </div>
+
+  <div class="stat-card vermelho">
+    <div class="stat-icone">⚠️</div>
+    <div class="stat-info">
+      <div class="valor">{{ emprestimos_atrasados }}</div>
+      <div class="label">Em Atraso</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tabelas lado a lado -->
+<div class="grid-dois">
+
+  <!-- Livros mais populares -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🏆 Livros Mais Emprestados</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      {% if top_livros %}
+        <div class="tabela-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Título</th>
+                <th>Empréstimos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for livro in top_livros %}
+              <tr>
+                <td class="texto-suave">{{ loop.index }}</td>
+                <td>{{ livro.titulo }}</td>
+                <td><span class="badge badge-info">{{ livro.total }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="vazio">
+          <div class="icone">📊</div>
+          <p>Nenhum empréstimo realizado ainda.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Últimos empréstimos -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🕒 Últimos Empréstimos</h3>
+      <a href="{{ url_for('emprestimos.listar') }}" class="btn btn-ghost btn-sm">Ver todos</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      {% if ultimos_emprestimos %}
+        <div class="tabela-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Livro</th>
+                <th>Usuário</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for emp in ultimos_emprestimos %}
+              <tr>
+                <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  {{ emp.livro.titulo }}
+                </td>
+                <td>{{ emp.usuario.nome.split()[0] }}</td>
+                <td>
+                  {% if emp.status == 'devolvido' %}
+                    <span class="badge badge-sucesso">Devolvido</span>
+                  {% elif emp.status == 'atrasado' or emp.esta_atrasado() %}
+                    <span class="badge badge-perigo">Atrasado</span>
+                  {% else %}
+                    <span class="badge badge-info">Ativo</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="vazio">
+          <div class="icone">📋</div>
+          <p>Nenhum empréstimo ainda.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Ações rápidas (somente admin) -->
+{% if session.get('tipo') == 'admin' %}
+<div class="card mt-2">
+  <div class="card-header">
+    <h3>⚡ Ações Rápidas</h3>
+  </div>
+  <div class="card-body flex gap-1" style="flex-wrap: wrap;">
+    <a href="{{ url_for('livros.novo') }}" class="btn btn-primario">➕ Cadastrar Livro</a>
+    <a href="{{ url_for('emprestimos.novo') }}" class="btn btn-sucesso">🔖 Novo Empréstimo</a>
+    <a href="{{ url_for('relatorios.index') }}" class="btn btn-aviso">📊 Ver Relatórios</a>
+    <a href="{{ url_for('admin.usuarios') }}" class="btn btn-ghost">👥 Gerenciar Usuários</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

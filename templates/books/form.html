@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if livro %}Editar Livro{% else %}Novo Livro{% endif %}{% endblock %}
+{% block titulo_pagina %}{% if livro %}Editar Livro{% else %}Cadastrar Livro{% endif %}{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('livros.listar') }}">Livros</a> ›
+  <span>{% if livro %}{{ livro.titulo[:30] }}...{% else %}Novo{% endif %}</span>
+{% endblock %}
+
+{% block conteudo %}
+<div style="max-width: 700px;">
+  <div class="card">
+    <div class="card-header">
+      <h2>{% if livro %}✏️ Editar Livro{% else %}➕ Novo Livro{% endif %}</h2>
+    </div>
+    <div class="card-body">
+
+      <form method="POST">
+
+        <div class="form-grupo">
+          <label>Título <span class="obrigatorio">*</span></label>
+          <input type="text" name="titulo" value="{{ livro.titulo if livro else '' }}" required placeholder="Título completo do livro">
+        </div>
+
+        <div class="form-linha">
+          <div class="form-grupo">
+            <label>Autor <span class="obrigatorio">*</span></label>
+            <input type="text" name="autor" value="{{ livro.autor if livro else '' }}" required placeholder="Nome do autor">
+          </div>
+          <div class="form-grupo">
+            <label>Editora</label>
+            <input type="text" name="editora" value="{{ livro.editora if livro else '' }}" placeholder="Nome da editora">
+          </div>
+        </div>
+
+        <div class="form-linha">
+          <div class="form-grupo">
+            <label>Categoria <span class="obrigatorio">*</span></label>
+            <select name="categoria" required>
+              <option value="">Selecione...</option>
+              {% for cat in categorias %}
+                <option value="{{ cat }}" {% if livro and livro.categoria == cat %}selected{% endif %}>
+                  {{ cat }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label>Ano de Publicação</label>
+            <input type="number" name="ano" value="{{ livro.ano if livro else '' }}" placeholder="Ex: 2020" min="1800" max="2099">
+          </div>
+        </div>
+
+        <div class="form-linha">
+          <div class="form-grupo">
+            <label>ISBN</label>
+            <input type="text" name="isbn" value="{{ livro.isbn if livro else '' }}" placeholder="978-...">
+            <span class="form-ajuda">Código único do livro (opcional)</span>
+          </div>
+          <div class="form-grupo">
+            <label>Quantidade de Exemplares <span class="obrigatorio">*</span></label>
+            <input type="number" name="quantidade_total" value="{{ livro.quantidade_total if livro else 1 }}" min="1" required>
+          </div>
+        </div>
+
+        <div class="form-grupo">
+          <label>Descrição / Sinopse</label>
+          <textarea name="descricao" placeholder="Breve descrição do livro (opcional)">{{ livro.descricao if livro else '' }}</textarea>
+        </div>
+
+        <div class="flex gap-1 mt-2">
+          <button type="submit" class="btn btn-primario">
+            💾 {% if livro %}Salvar Alterações{% else %}Cadastrar Livro{% endif %}
+          </button>
+          <a href="{{ url_for('livros.listar') }}" class="btn btn-ghost">Cancelar</a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

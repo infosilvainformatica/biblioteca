@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Biblioteca Escolar{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block css_extra %}{% endblock %}
+</head>
+<body>
+
+  <!-- ================================================
+       SIDEBAR — Menu lateral de navegação
+       ================================================ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <span class="icone-logo">📚</span>
+      <h2>Biblioteca</h2>
+      <span>Sistema Escolar</span>
+    </div>
+
+    <!-- Menu de navegação -->
+    <nav class="sidebar-nav">
+
+      <span class="nav-section-title">Principal</span>
+      <a href="{{ url_for('main.dashboard') }}">
+        <span class="icone">🏠</span>
+        <span>Dashboard</span>
+      </a>
+
+      <span class="nav-section-title">Acervo</span>
+      <a href="{{ url_for('livros.listar') }}">
+        <span class="icone">📖</span>
+        <span>Livros</span>
+      </a>
+
+      {% if session.get('tipo') == 'admin' %}
+      <a href="{{ url_for('livros.novo') }}">
+        <span class="icone">➕</span>
+        <span>Cadastrar Livro</span>
+      </a>
+      {% endif %}
+
+      <span class="nav-section-title">Empréstimos</span>
+
+      {% if session.get('tipo') == 'admin' %}
+      <a href="{{ url_for('emprestimos.listar') }}">
+        <span class="icone">📋</span>
+        <span>Todos Empréstimos</span>
+      </a>
+      <a href="{{ url_for('emprestimos.novo') }}">
+        <span class="icone">🔖</span>
+        <span>Novo Empréstimo</span>
+      </a>
+      {% else %}
+      <a href="{{ url_for('emprestimos.meus') }}">
+        <span class="icone">📋</span>
+        <span>Meus Empréstimos</span>
+      </a>
+      {% endif %}
+
+      {% if session.get('tipo') == 'admin' %}
+      <span class="nav-section-title">Administração</span>
+      <a href="{{ url_for('relatorios.index') }}">
+        <span class="icone">📊</span>
+        <span>Relatórios</span>
+      </a>
+      <a href="{{ url_for('admin.usuarios') }}">
+        <span class="icone">👥</span>
+        <span>Usuários</span>
+      </a>
+      <a href="{{ url_for('ml.painel') }}">
+        <span class="icone">🤖</span>
+        <span>Machine Learning</span>
+      </a>
+      {% endif %}
+
+      <span class="nav-section-title">Conta</span>
+      <a href="{{ url_for('auth.perfil') }}">
+        <span class="icone">👤</span>
+        <span>Meu Perfil</span>
+      </a>
+
+    </nav>
+
+    <!-- Usuário logado -->
+    <div class="sidebar-usuario">
+      <div class="avatar">{{ session.get('nome', 'U')[0].upper() }}</div>
+      <div class="info">
+        <div class="nome">{{ session.get('nome', '') }}</div>
+        <div class="tipo">{{ session.get('tipo', '') | capitalize }}</div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="sair" title="Sair">🚪</a>
+    </div>
+
+  </aside>
+
+  <!-- ================================================
+       CONTEÚDO PRINCIPAL
+       ================================================ -->
+  <main class="conteudo">
+
+    <!-- Barra superior -->
+    <div class="topbar">
+      <div>
+        <h1>{% block titulo_pagina %}Página{% endblock %}</h1>
+        <div class="breadcrumb">{% block breadcrumb %}{% endblock %}</div>
+      </div>
+      <div class="flex gap-1">
+        {% block topbar_acoes %}{% endblock %}
+      </div>
+    </div>
+
+    <!-- Área da página -->
+    <div class="pagina">
+
+      <!-- Flash messages (alertas do servidor) -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="alertas">
+            {% for categoria, mensagem in messages %}
+              <div class="alerta alerta-{{ categoria }}">
+                <span>
+                  {% if categoria == 'sucesso' %}✅{% elif categoria == 'erro' %}❌{% elif categoria == 'aviso' %}⚠️{% else %}ℹ️{% endif %}
+                  {{ mensagem }}
+                </span>
+                <button class="fechar-alerta" title="Fechar">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Conteúdo específico de cada página -->
+      {% block conteudo %}{% endblock %}
+
+    </div>
+  </main>
+
+  <!-- JavaScript -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block js_extra %}{% endblock %}
+
+</body>
+</html>

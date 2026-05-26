@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block titulo %}Risco — {{ usuario.nome }}{% endblock %}
+{% block titulo_pagina %}Análise de Risco{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('ml.painel') }}">ML</a> ›
+  <a href="{{ url_for('ml.risco_todos') }}">Risco por Aluno</a> ›
+  <span>{{ usuario.nome }}</span>
+{% endblock %}
+
+{% block conteudo %}
+<div class="grid-dois" style="align-items:start;">
+
+  <!-- Card de risco -->
+  <div class="card">
+    <div class="card-header">
+      <h3>⚠️ Previsão de Risco</h3>
+      <span class="badge badge-{{ risco.cor }}">{{ risco.nivel | capitalize }}</span>
+    </div>
+    <div class="card-body">
+
+      <div class="flex-centro gap-2 mb-2">
+        <div style="width:60px; height:60px; background:var(--cor-primaria); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.5rem; font-weight:700;">
+          {{ usuario.nome[0].upper() }}
+        </div>
+        <div>
+          <strong style="font-size:1.1rem;">{{ usuario.nome }}</strong>
+          <div class="texto-suave" style="font-size:0.85rem;">{{ usuario.email }}</div>
+        </div>
+      </div>
+
+      <!-- Score visual -->
+      <div style="margin: 20px 0;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:0.85rem;">
+          <span>Score de Risco</span>
+          <strong>{{ risco.score }}%</strong>
+        </div>
+        <div style="background:var(--borda); border-radius:20px; height:16px; overflow:hidden;">
+          <div style="
+            width: {{ risco.score }}%;
+            height:100%;
+            background: {% if risco.nivel == 'alto' %}var(--cor-perigo){% elif risco.nivel == 'médio' %}var(--cor-acento){% else %}var(--cor-secundaria){% endif %};
+            border-radius:20px;
+            transition: width 1s ease;
+          "></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--texto-suave); margin-top:4px;">
+          <span>Baixo</span><span>Médio</span><span>Alto</span>
+        </div>
+      </div>
+
+      <div class="alerta alerta-{{ risco.cor }}" style="margin:0;">
+        <span>{{ risco.mensagem }}</span>
+      </div>
+
+      <!-- Explicação pedagógica -->
+      <div style="margin-top:16px; padding:14px; background:var(--fundo); border-radius:var(--raio-pequeno);">
+        <p style="font-size:0.82rem; color:var(--texto-suave);">
+          🎓 <strong>Como foi calculado?</strong><br>
+          O sistema contou quantos empréstimos tiveram atraso e dividiu pelo total.
+          Isso é a <em>taxa de atraso</em>. Com base nessa porcentagem, classificou o risco
+          usando <strong>regras de decisão</strong> — uma técnica simples de Machine Learning.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Histórico de empréstimos -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Histórico de Empréstimos</h3>
+      <span class="badge badge-neutro">{{ historico | length }}</span>
+    </div>
+    {% if historico %}
+    <div class="tabela-wrapper">
+      <table>
+        <thead>
+          <tr><th>Livro</th><th>Data</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for emp in historico | sort(attribute='data_emprestimo', reverse=True) %}
+          <tr>
+            <td style="font-size:0.85rem;">{{ emp.livro.titulo[:30] }}</td>
+            <td style="font-size:0.82rem; color:var(--texto-suave);">
+              {{ emp.data_emprestimo.strftime('%d/%m/%Y') }}
+            </td>
+            <td>
+              {% if emp.status == 'devolvido' %}
+                {% if emp.data_devolucao and emp.data_devolucao > emp.data_prevista %}
+                  <span class="badge badge-aviso">Devolvido com atraso</span>
+                {% else %}
+                  <span class="badge badge-sucesso">Devolvido</span>
+                {% endif %}
+              {% elif emp.esta_atrasado() %}
+                <span class="badge badge-perigo">Atrasado</span>
+              {% else %}
+                <span class="badge badge-info">Ativo</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="vazio"><p>Nenhum empréstimo registrado.</p></div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

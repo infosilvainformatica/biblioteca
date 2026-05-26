@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block titulo %}Risco de Atraso{% endblock %}
+{% block titulo_pagina %}Previsão de Risco de Atraso{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('ml.painel') }}">Machine Learning</a> › <span>Risco por Aluno</span>
+{% endblock %}
+
+{% block conteudo %}
+
+<!-- Explicação didática -->
+<div class="card mb-2" style="border-left: 5px solid var(--cor-aviso); background: var(--cor-aviso-clara);">
+  <div class="card-body">
+    <h3 style="margin-bottom:6px;">🎓 Como funciona esta previsão?</h3>
+    <p style="font-size:0.88rem;">
+      O sistema analisa o <strong>histórico de empréstimos</strong> de cada aluno e calcula
+      a taxa de atrasos. Com base nisso, classifica o risco como
+      <span class="badge badge-sucesso">Baixo</span>,
+      <span class="badge badge-aviso">Médio</span> ou
+      <span class="badge badge-perigo">Alto</span>.
+      Isso é chamado de <strong>classificação por regras</strong> — o tipo mais simples de ML.
+    </p>
+  </div>
+</div>
+
+{% if alunos_risco %}
+<div class="card">
+  <div class="card-header">
+    <h3>👥 Alunos e Risco de Atraso</h3>
+    <span class="badge badge-info">{{ alunos_risco | length }} aluno(s)</span>
+  </div>
+  <div class="tabela-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Aluno</th>
+          <th>Total Empréstimos</th>
+          <th>Score de Risco</th>
+          <th>Classificação</th>
+          <th>Detalhe</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in alunos_risco %}
+        <tr>
+          <td>
+            <div class="flex-centro gap-1">
+              <div style="width:32px; height:32px; background:var(--cor-primaria); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:0.85rem; flex-shrink:0;">
+                {{ item.usuario.nome[0].upper() }}
+              </div>
+              <span>{{ item.usuario.nome }}</span>
+            </div>
+          </td>
+          <td>{{ item.total_emprestimos }}</td>
+          <td>
+            <!-- Barra de progresso do score -->
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div style="width:80px; background:var(--borda); border-radius:20px; height:8px; overflow:hidden;">
+                <div style="
+                  width: {{ item.risco.score }}%;
+                  height:100%;
+                  background: {% if item.risco.nivel == 'alto' %}var(--cor-perigo){% elif item.risco.nivel == 'médio' %}var(--cor-acento){% else %}var(--cor-secundaria){% endif %};
+                  border-radius:20px;
+                "></div>
+              </div>
+              <span style="font-size:0.8rem; color:var(--texto-suave);">{{ item.risco.score }}%</span>
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-{{ item.risco.cor }}">
+              {% if item.risco.nivel == 'alto' %}🔴{% elif item.risco.nivel == 'médio' %}🟡{% elif item.risco.nivel == 'baixo' %}🟢{% else %}⚪{% endif %}
+              {{ item.risco.nivel | capitalize }}
+            </span>
+          </td>
+          <td class="texto-suave" style="font-size:0.82rem; max-width:200px;">
+            {{ item.risco.mensagem }}
+          </td>
+          <td>
+            <a href="{{ url_for('ml.risco_usuario', usuario_id=item.usuario.id) }}"
+               class="btn btn-ghost btn-sm">Ver detalhes</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+<div class="vazio card" style="padding:60px 20px;">
+  <div class="icone">👥</div>
+  <p>Nenhum aluno cadastrado ainda.</p>
+</div>
+{% endif %}
+
+{% endblock %}

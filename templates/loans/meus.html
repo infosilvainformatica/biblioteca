@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus Empréstimos{% endblock %}
+{% block titulo_pagina %}Meus Empréstimos{% endblock %}
+{% block breadcrumb %}Empréstimos › <span>Meus</span>{% endblock %}
+
+{% block conteudo %}
+
+{% if emprestimos %}
+  <div class="card">
+    <div class="tabela-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Livro</th>
+            <th>Data do Empréstimo</th>
+            <th>Devolução Prevista</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in emprestimos %}
+          <tr>
+            <td>
+              <a href="{{ url_for('livros.detalhe', id=emp.livro_id) }}">
+                <strong>{{ emp.livro.titulo }}</strong>
+              </a>
+              <br>
+              <small class="texto-suave">{{ emp.livro.autor }}</small>
+            </td>
+            <td>{{ emp.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+            <td>
+              {{ emp.data_prevista.strftime('%d/%m/%Y') }}
+              {% if emp.status != 'devolvido' %}
+                {% if emp.esta_atrasado() %}
+                  <br><small style="color: var(--cor-perigo);">⚠ {{ emp.dias_atraso() }} dia(s) de atraso</small>
+                {% else %}
+                  <br><small class="texto-suave">{{ emp.dias_restantes() }} dia(s) restantes</small>
+                {% endif %}
+              {% endif %}
+            </td>
+            <td>
+              {% if emp.status == 'devolvido' %}
+                <span class="badge badge-sucesso">✔ Devolvido</span>
+                <br><small class="texto-suave">em {{ emp.data_devolucao.strftime('%d/%m/%Y') }}</small>
+              {% elif emp.esta_atrasado() %}
+                <span class="badge badge-perigo">⚠ Atrasado</span>
+              {% else %}
+                <span class="badge badge-info">📖 Em mãos</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% else %}
+  <div class="vazio card" style="padding: 60px 20px;">
+    <div class="icone">📚</div>
+    <p>Você ainda não realizou nenhum empréstimo.</p>
+    <a href="{{ url_for('livros.listar') }}" class="btn btn-primario mt-2">📖 Ver Acervo</a>
+  </div>
+{% endif %}
+
+{% endblock %}

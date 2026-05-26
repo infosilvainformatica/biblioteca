@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block titulo %}Recomendações — {{ livro.titulo }}{% endblock %}
+{% block titulo_pagina %}Livros Recomendados{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('livros.listar') }}">Livros</a> ›
+  <a href="{{ url_for('livros.detalhe', id=livro.id) }}">{{ livro.titulo[:30] }}</a> ›
+  <span>Recomendações</span>
+{% endblock %}
+
+{% block conteudo %}
+
+<!-- Livro de origem -->
+<div class="card mb-2" style="border-left: 5px solid var(--cor-primaria);">
+  <div class="card-body">
+    <p class="texto-suave" style="font-size:0.8rem; margin-bottom:4px;">BASEADO EM</p>
+    <h2 style="font-size:1.1rem; margin-bottom:2px;">{{ livro.titulo }}</h2>
+    <p class="texto-suave">{{ livro.autor }} · <span class="badge badge-info">{{ livro.categoria }}</span></p>
+  </div>
+</div>
+
+<!-- Explicação didática -->
+<div class="card mb-2" style="background: var(--cor-primaria-clara); border-left: 5px solid var(--cor-primaria);">
+  <div class="card-body">
+    <h3 style="margin-bottom:6px;">🎓 Como funciona o KNN?</h3>
+    <p style="font-size:0.88rem;">
+      O algoritmo <strong>KNN (K-Nearest Neighbors)</strong> compara cada livro do acervo
+      com base em suas <em>características</em> (categoria, popularidade, disponibilidade).
+      Ele encontra os <strong>K livros mais "próximos"</strong> — ou seja, mais parecidos —
+      e os sugere como recomendação. É como perguntar aos vizinhos o que eles recomendam!
+    </p>
+  </div>
+</div>
+
+{% if not ml_disponivel %}
+<div class="alerta alerta-aviso">
+  <span>⚠️ Instale pandas e scikit-learn para ativar recomendações: <code>pip install pandas scikit-learn</code></span>
+</div>
+
+{% elif sugestoes %}
+
+<h3 style="margin-bottom: 16px; font-size:1rem; color:var(--texto-suave);">
+  💡 {{ sugestoes | length }} livro(s) recomendado(s) pelo algoritmo KNN:
+</h3>
+
+<div class="livros-grid">
+  {% for sug in sugestoes %}
+  <a href="{{ url_for('livros.detalhe', id=sug.id) }}" class="livro-card" style="text-decoration:none; color:inherit;">
+    <div class="livro-capa" style="height:120px; font-size:3rem; position:relative;">
+      📖
+      {% if sug.esta_disponivel() %}
+        <span style="position:absolute; top:8px; right:8px; background:var(--cor-secundaria); color:#fff; border-radius:20px; font-size:0.65rem; padding:2px 8px; font-family:var(--fonte-corpo);">✔ Disponível</span>
+      {% endif %}
+    </div>
+    <div class="livro-info">
+      <div class="titulo">{{ sug.titulo }}</div>
+      <div class="autor">{{ sug.autor }}</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;">
+        <span class="categoria">{{ sug.categoria }}</span>
+        <span style="font-size:0.72rem; color:var(--texto-suave);">
+          {{ sug.emprestimos | length }} empréstimo(s)
+        </span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="vazio card" style="padding:60px 20px;">
+  <div class="icone">🤖</div>
+  <p>Não foi possível gerar recomendações.</p>
+  <p class="texto-suave mt-1" style="font-size:0.85rem;">
+    O acervo precisa ter pelo menos 3 livros cadastrados.
+  </p>
+</div>
+{% endif %}
+
+<div class="mt-2">
+  <a href="{{ url_for('livros.detalhe', id=livro.id) }}" class="btn btn-ghost">← Voltar ao livro</a>
+</div>
+
+{% endblock %}

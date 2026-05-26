@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuários{% endblock %}
+{% block titulo_pagina %}Gerenciar Usuários{% endblock %}
+{% block breadcrumb %}Admin › <span>Usuários</span>{% endblock %}
+
+{% block topbar_acoes %}
+  <a href="{{ url_for('auth.registro') }}" class="btn btn-primario btn-sm">➕ Novo Usuário</a>
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="card">
+  <div class="tabela-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Tipo</th>
+          <th>Status</th>
+          <th>Cadastro</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td class="texto-suave">{{ u.id }}</td>
+          <td>
+            <div class="flex-centro gap-1">
+              <div style="width:32px; height:32px; background: var(--cor-primaria); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:0.8rem; flex-shrink:0;">
+                {{ u.nome[0].upper() }}
+              </div>
+              <strong>{{ u.nome }}</strong>
+            </div>
+          </td>
+          <td class="texto-suave">{{ u.email }}</td>
+          <td>
+            {% if u.tipo == 'admin' %}
+              <span class="badge badge-aviso">⭐ Admin</span>
+            {% else %}
+              <span class="badge badge-neutro">Aluno</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.ativo %}
+              <span class="badge badge-sucesso">Ativo</span>
+            {% else %}
+              <span class="badge badge-perigo">Inativo</span>
+            {% endif %}
+          </td>
+          <td class="texto-suave" style="font-size:0.85rem;">
+            {{ u.criado_em.strftime('%d/%m/%Y') }}
+          </td>
+          <td>
+            <div class="flex gap-1">
+              <!-- Toggle ativo/inativo -->
+              {% if u.id != session.get('usuario_id') %}
+                <form method="POST" action="{{ url_for('admin.toggle_usuario', id=u.id) }}"
+                      data-confirmar="{% if u.ativo %}Desativar{% else %}Ativar{% endif %} o usuário {{ u.nome }}?">
+                  <button type="submit" class="btn btn-sm {% if u.ativo %}btn-ghost{% else %}btn-sucesso{% endif %}">
+                    {% if u.ativo %}🚫{% else %}✅{% endif %}
+                  </button>
+                </form>
+
+                <!-- Promover/rebaixar -->
+                <form method="POST" action="{{ url_for('admin.promover', id=u.id) }}"
+                      data-confirmar="Alterar o tipo do usuário {{ u.nome }}?">
+                  <button type="submit" class="btn btn-sm btn-ghost" title="Alterar tipo">
+                    {% if u.tipo == 'admin' %}👤{% else %}⭐{% endif %}
+                  </button>
+                </form>
+              {% else %}
+                <span class="texto-suave" style="font-size:0.8rem;">(você)</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

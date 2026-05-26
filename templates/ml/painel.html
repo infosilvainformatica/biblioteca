@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block titulo %}Machine Learning{% endblock %}
+{% block titulo_pagina %}Machine Learning & Análise de Dados{% endblock %}
+{% block breadcrumb %}Admin › <span>Machine Learning</span>{% endblock %}
+
+{% block topbar_acoes %}
+  <a href="{{ url_for('ml.risco_todos') }}" class="btn btn-aviso btn-sm">⚠️ Risco por Aluno</a>
+{% endblock %}
+
+{% block conteudo %}
+
+<!-- Aviso se ML não estiver disponível -->
+{% if not ml_disponivel %}
+<div class="alerta alerta-aviso">
+  <span>
+    ⚠️ <strong>Bibliotecas de ML não instaladas.</strong>
+    Execute no terminal: <code>pip install pandas numpy scikit-learn matplotlib</code>
+  </span>
+</div>
+{% endif %}
+
+<!-- Introdução didática -->
+<div class="card mb-2" style="border-left: 5px solid var(--cor-primaria); background: var(--cor-primaria-clara);">
+  <div class="card-body">
+    <h3 style="margin-bottom:8px; color: var(--cor-primaria);">🎓 O que é Machine Learning?</h3>
+    <p style="font-size:0.9rem; color: var(--texto);">
+      Machine Learning (ML) é uma área da Inteligência Artificial onde o computador
+      <strong>aprende padrões a partir de dados</strong>, sem ser programado com regras fixas.
+      Nesta sprint usamos <strong>Pandas</strong> para análise de dados,
+      <strong>NumPy</strong> para cálculos e <strong>Scikit-learn</strong> para algoritmos de ML.
+    </p>
+  </div>
+</div>
+
+{% if stats and not stats.get('erro') %}
+
+<!-- Cards de estatísticas calculadas com Pandas -->
+<div class="stats-grid mb-2">
+  <div class="stat-card">
+    <div class="stat-icone">📊</div>
+    <div class="stat-info">
+      <div class="valor">{{ stats.total_emprestimos }}</div>
+      <div class="label">Empréstimos Analisados</div>
+    </div>
+  </div>
+  <div class="stat-card {{ 'vermelho' if stats.taxa_atraso > 30 else ('laranja' if stats.taxa_atraso > 10 else 'verde') }}">
+    <div class="stat-icone">⚠️</div>
+    <div class="stat-info">
+      <div class="valor">{{ stats.taxa_atraso }}%</div>
+      <div class="label">Taxa de Atraso</div>
+    </div>
+  </div>
+  <div class="stat-card laranja">
+    <div class="stat-icone">📅</div>
+    <div class="stat-info">
+      <div class="valor">{{ stats.duracao_media }}</div>
+      <div class="label">Dias Médios de Empréstimo</div>
+    </div>
+  </div>
+  <div class="stat-card verde">
+    <div class="stat-icone">✅</div>
+    <div class="stat-info">
+      <div class="valor">{{ stats.duracao_min }}–{{ stats.duracao_max }}</div>
+      <div class="label">Duração Min–Max (dias)</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-dois">
+
+  <!-- Top categorias -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📂 Categorias Mais Populares</h3>
+      <span class="badge badge-info" title="Calculado com Pandas">pandas</span>
+    </div>
+    <div class="card-body" style="padding:0;">
+      {% if stats.top_categorias %}
+        {% set max_total = stats.top_categorias[0].total %}
+        <div style="padding: 16px;">
+          {% for cat in stats.top_categorias %}
+          <div style="margin-bottom: 14px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:0.85rem;">
+              <span><strong>{{ cat.livro_categoria }}</strong></span>
+              <span class="texto-suave">{{ cat.total }} empréstimo(s)</span>
+            </div>
+            <!-- Barra de progresso proporcional -->
+            <div style="background: var(--borda); border-radius: 20px; height: 10px; overflow:hidden;">
+              <div style="
+                width: {{ (cat.total / max_total * 100) | round }}%;
+                height: 100%;
+                background: var(--cor-primaria);
+                border-radius: 20px;
+                transition: width 0.6s ease;
+              "></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="vazio"><p>Sem dados.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Empréstimos por dia da semana -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📅 Empréstimos por Dia da Semana</h3>
+      <span class="badge badge-info" title="Calculado com Pandas">pandas</span>
+    </div>
+    <div class="card-body">
+      {% if stats.por_dia %}
+        {% set dias_ordem = ['Segunda','Terca','Quarta','Quinta','Sexta','Sabado','Domingo'] %}
+        {% set max_dia = stats.por_dia.values() | max %}
+        {% for dia in ['Segunda','Terca','Quarta','Quinta','Sexta','Sabado','Domingo'] %}
+          {% set total_dia = stats.por_dia.get(dia, stats.por_dia.get(dia ~ '-feira', 0)) %}
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:0.85rem;">
+            <span style="width:60px; color: var(--texto-suave);">{{ dia[:3] }}</span>
+            <div style="flex:1; background: var(--borda); border-radius:20px; height:8px; overflow:hidden;">
+              {% if max_dia > 0 %}
+              <div style="width:{{ (total_dia / max_dia * 100) | round }}%; height:100%; background: var(--cor-secundaria); border-radius:20px;"></div>
+              {% endif %}
+            </div>
+            <span style="width:24px; text-align:right;">{{ total_dia }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="texto-suave">Sem dados suficientes.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Ranking por categoria -->
+{% if ranking %}
+<div class="card mt-2">
+  <div class="card-header">
+    <h3>🏆 Livros Mais Populares por Categoria</h3>
+    <span class="badge badge-info">pandas groupby</span>
+  </div>
+  <div class="card-body" style="padding:0;">
+    <div class="tabela-wrapper">
+      <table>
+        <thead>
+          <tr><th>Categoria</th><th>Livro</th><th>Autor</th><th>Empréstimos</th></tr>
+        </thead>
+        <tbody>
+          {% for categoria, livros in ranking.items() %}
+            {% for item in livros %}
+            <tr>
+              {% if loop.first %}
+              <td rowspan="{{ livros|length }}" style="border-right: 1px solid var(--borda); vertical-align:top; padding-top:14px;">
+                <span class="badge badge-info">{{ categoria }}</span>
+              </td>
+              {% endif %}
+              <td>{{ item.titulo }}</td>
+              <td class="texto-suave">{{ item.autor }}</td>
+              <td><span class="badge badge-sucesso">{{ item.total_emprestimos }}</span></td>
+            </tr>
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Botões para outras análises ML -->
+<div class="card mt-2">
+  <div class="card-header"><h3>🤖 Outras Análises Disponíveis</h3></div>
+  <div class="card-body">
+    <div class="flex gap-2" style="flex-wrap:wrap;">
+
+      <a href="{{ url_for('ml.risco_todos') }}" class="card" style="padding:20px; text-decoration:none; color:inherit; flex:1; min-width:200px; transition: all 0.2s;">
+        <div style="font-size:2rem; margin-bottom:8px;">⚠️</div>
+        <strong>Previsão de Atraso</strong>
+        <p class="texto-suave mt-1" style="font-size:0.82rem;">
+          Analisa o histórico de cada aluno e classifica o risco de atraso.
+          <br><em>Técnica: Decision Rules</em>
+        </p>
+      </a>
+
+      <a href="{{ url_for('livros.listar') }}" class="card" style="padding:20px; text-decoration:none; color:inherit; flex:1; min-width:200px; transition: all 0.2s;">
+        <div style="font-size:2rem; margin-bottom:8px;">💡</div>
+        <strong>Recomendação de Livros</strong>
+        <p class="texto-suave mt-1" style="font-size:0.82rem;">
+          Acesse qualquer livro e veja sugestões similares.
+          <br><em>Técnica: KNN (K-Nearest Neighbors)</em>
+        </p>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+{% elif stats and stats.get('erro') %}
+<div class="vazio card" style="padding:60px 20px;">
+  <div class="icone">📊</div>
+  <p>{{ stats.erro }}</p>
+  <p class="texto-suave mt-1" style="font-size:0.85rem;">
+    Realize alguns empréstimos para gerar dados de análise.
+  </p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Biblioteca Escolar</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Página de login NÃO usa o layout base (sem sidebar) -->
+  <div class="pagina-login">
+    <div class="login-box">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <span class="icone">📚</span>
+        <h1>Biblioteca Escolar</h1>
+        <p>Faça login para acessar o sistema</p>
+      </div>
+
+      <!-- Alertas -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="alertas">
+            {% for categoria, mensagem in messages %}
+              <div class="alerta alerta-{{ categoria }}">
+                <span>{{ mensagem }}</span>
+                <button class="fechar-alerta">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Formulário de login -->
+      <form method="POST" action="{{ url_for('auth.login') }}">
+
+        <div class="form-grupo">
+          <label for="email">E-mail <span class="obrigatorio">*</span></label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="seu@email.com"
+            required
+            autofocus
+          >
+        </div>
+
+        <div class="form-grupo">
+          <label for="senha">Senha <span class="obrigatorio">*</span></label>
+          <input
+            type="password"
+            id="senha"
+            name="senha"
+            placeholder="••••••••"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primario btn-bloco btn-lg" style="margin-top: 8px;">
+          🔐 Entrar no Sistema
+        </button>
+
+      </form>
+
+      <div class="login-rodape">
+        Não tem conta?
+        <a href="{{ url_for('auth.registro') }}">Cadastre-se aqui</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

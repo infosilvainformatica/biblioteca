@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block titulo %}Novo Empréstimo{% endblock %}
+{% block titulo_pagina %}Novo Empréstimo{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('emprestimos.listar') }}">Empréstimos</a> › <span>Novo</span>
+{% endblock %}
+
+{% block conteudo %}
+<div style="max-width: 600px;">
+  <div class="card">
+    <div class="card-header">
+      <h2>🔖 Registrar Empréstimo</h2>
+    </div>
+    <div class="card-body">
+
+      {% if not usuarios %}
+        <div class="vazio">
+          <div class="icone">👥</div>
+          <p>Nenhum aluno cadastrado. Cadastre usuários primeiro.</p>
+        </div>
+      {% elif not livros %}
+        <div class="vazio">
+          <div class="icone">📚</div>
+          <p>Nenhum livro disponível no momento.</p>
+        </div>
+      {% else %}
+
+        <form method="POST">
+
+          <div class="form-grupo">
+            <label>Aluno <span class="obrigatorio">*</span></label>
+            <select name="usuario_id" required>
+              <option value="">Selecione o aluno...</option>
+              {% for u in usuarios %}
+                <option value="{{ u.id }}">{{ u.nome }} — {{ u.email }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-grupo">
+            <label>Livro <span class="obrigatorio">*</span></label>
+            <select name="livro_id" required id="select-livro">
+              <option value="">Selecione o livro...</option>
+              {% for l in livros %}
+                <option value="{{ l.id }}">
+                  {{ l.titulo }} — {{ l.autor }}
+                  ({{ l.quantidade_disponivel }} disponível)
+                </option>
+              {% endfor %}
+            </select>
+            <span class="form-ajuda">Apenas livros com exemplares disponíveis são listados.</span>
+          </div>
+
+          <div class="card" style="background: var(--cor-info-clara); border: 1px solid var(--cor-info); margin-bottom: 16px;">
+            <div class="card-body" style="padding: 12px 16px;">
+              <p style="font-size: 0.85rem; color: var(--cor-info);">
+                ℹ️ O prazo padrão de devolução é de <strong>14 dias</strong> a partir de hoje.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex gap-1">
+            <button type="submit" class="btn btn-sucesso">✅ Confirmar Empréstimo</button>
+            <a href="{{ url_for('emprestimos.listar') }}" class="btn btn-ghost">Cancelar</a>
+          </div>
+
+        </form>
+
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

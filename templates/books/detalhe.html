@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ livro.titulo }}{% endblock %}
+{% block titulo_pagina %}Detalhe do Livro{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('livros.listar') }}">Livros</a> › <span>{{ livro.titulo[:40] }}</span>
+{% endblock %}
+
+{% block topbar_acoes %}
+  {% if session.get('tipo') == 'admin' %}
+    <a href="{{ url_for('livros.editar', id=livro.id) }}" class="btn btn-aviso btn-sm">✏️ Editar</a>
+    <form method="POST" action="{{ url_for('livros.excluir', id=livro.id) }}"
+          style="display:inline;"
+          data-confirmar="Tem certeza que deseja excluir o livro '{{ livro.titulo }}'? Esta ação não pode ser desfeita.">
+      <button type="submit" class="btn btn-perigo btn-sm">🗑️ Excluir</button>
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block conteudo %}
+<div class="grid-dois" style="align-items: start;">
+
+  <!-- Card principal do livro -->
+  <div class="card">
+    <div class="livro-capa" style="height: 200px; font-size: 5rem;">📖</div>
+    <div class="card-body">
+
+      <h2 style="font-size: 1.3rem; margin-bottom: 6px;">{{ livro.titulo }}</h2>
+      <p class="texto-suave" style="margin-bottom: 16px;">{{ livro.autor }}</p>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <span class="texto-suave" style="font-size:0.75rem; display:block;">CATEGORIA</span>
+          <span class="badge badge-info">{{ livro.categoria }}</span>
+        </div>
+        <div>
+          <span class="texto-suave" style="font-size:0.75rem; display:block;">DISPONIBILIDADE</span>
+          {% if livro.esta_disponivel() %}
+            <span class="badge badge-sucesso">✔ Disponível</span>
+          {% else %}
+            <span class="badge badge-perigo">✘ Indisponível</span>
+          {% endif %}
+        </div>
+        {% if livro.editora %}
+        <div>
+          <span class="texto-suave" style="font-size:0.75rem; display:block;">EDITORA</span>
+          <strong>{{ livro.editora }}</strong>
+        </div>
+        {% endif %}
+        {% if livro.ano %}
+        <div>
+          <span class="texto-suave" style="font-size:0.75rem; display:block;">ANO</span>
+          <strong>{{ livro.ano }}</strong>
+        </div>
+        {% endif %}
+        {% if livro.isbn %}
+        <div>
+          <span class="texto-suave" style="font-size:0.75rem; display:block;">ISBN</span>
+          <strong>{{ livro.isbn }}</strong>
+        </div>
+        {% endif %}
+        <div>
+          <span class="texto-suave" style="font-size:0.75rem; display:block;">EXEMPLARES</span>
+          <strong>{{ livro.quantidade_disponivel }} / {{ livro.quantidade_total }}</strong>
+        </div>
+      </div>
+
+      {% if livro.descricao %}
+        <hr class="divisor">
+        <p style="font-size: 0.9rem; color: var(--texto-suave); line-height: 1.7;">
+          {{ livro.descricao }}
+        </p>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- Histórico de empréstimos -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Histórico de Empréstimos</h3>
+    </div>
+    {% if livro.emprestimos %}
+      <div class="tabela-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Usuário</th>
+              <th>Data</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for emp in livro.emprestimos | sort(attribute='data_emprestimo', reverse=True) %}
+            <tr>
+              <td>{{ emp.usuario.nome.split()[0] }}</td>
+              <td>{{ emp.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+              <td>
+                {% if emp.status == 'devolvido' %}
+                  <span class="badge badge-sucesso">Devolvido</span>
+                {% elif emp.esta_atrasado() %}
+                  <span class="badge badge-perigo">Atrasado</span>
+                {% else %}
+                  <span class="badge badge-info">Ativo</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="vazio">
+        <div class="icone">📋</div>
+        <p>Nenhum empréstimo registrado.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

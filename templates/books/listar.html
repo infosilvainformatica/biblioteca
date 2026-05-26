@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block titulo %}Livros{% endblock %}
+{% block titulo_pagina %}Acervo de Livros{% endblock %}
+{% block breadcrumb %}Acervo › <span>Livros</span>{% endblock %}
+
+{% block topbar_acoes %}
+  {% if session.get('tipo') == 'admin' %}
+    <a href="{{ url_for('livros.novo') }}" class="btn btn-primario btn-sm">➕ Novo Livro</a>
+  {% endif %}
+{% endblock %}
+
+{% block conteudo %}
+
+<!-- Filtros de busca -->
+<div class="card mb-2">
+  <div class="card-body">
+    <form method="GET" action="{{ url_for('livros.listar') }}" style="margin:0;">
+      <div class="barra-busca">
+        <input
+          type="text"
+          name="busca"
+          value="{{ busca }}"
+          placeholder="🔍 Buscar por título, autor ou ISBN..."
+        >
+        <select name="categoria">
+          <option value="">Todas as categorias</option>
+          {% for cat in categorias %}
+            <option value="{{ cat }}" {% if cat == categoria_selecionada %}selected{% endif %}>
+              {{ cat }}
+            </option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primario">Buscar</button>
+        {% if busca or categoria_selecionada %}
+          <a href="{{ url_for('livros.listar') }}" class="btn btn-ghost">Limpar</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Resultado -->
+{% if livros %}
+  <p class="texto-suave mb-2" style="font-size:0.85rem;">
+    {{ livros | length }} livro(s) encontrado(s)
+    {% if busca %} para "<strong>{{ busca }}</strong>"{% endif %}
+  </p>
+
+  <div class="livros-grid">
+    {% for livro in livros %}
+    <a href="{{ url_for('livros.detalhe', id=livro.id) }}" class="livro-card" style="text-decoration:none; color:inherit;">
+      <div class="livro-capa">📖</div>
+      <div class="livro-info">
+        <div class="titulo">{{ livro.titulo }}</div>
+        <div class="autor">{{ livro.autor }}</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+          <span class="categoria">{{ livro.categoria }}</span>
+          {% if livro.esta_disponivel() %}
+            <span class="badge badge-sucesso">✔ Disponível</span>
+          {% else %}
+            <span class="badge badge-perigo">✘ Indisponível</span>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="vazio card" style="padding: 60px 20px;">
+    <div class="icone">📚</div>
+    <p>
+      {% if busca or categoria_selecionada %}
+        Nenhum livro encontrado com esses filtros.
+      {% else %}
+        Nenhum livro cadastrado ainda.
+      {% endif %}
+    </p>
+    {% if session.get('tipo') == 'admin' %}
+      <a href="{{ url_for('livros.novo') }}" class="btn btn-primario mt-2">➕ Cadastrar primeiro livro</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

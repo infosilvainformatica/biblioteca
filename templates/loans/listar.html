@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block titulo %}Empréstimos{% endblock %}
+{% block titulo_pagina %}Controle de Empréstimos{% endblock %}
+{% block breadcrumb %}Empréstimos › <span>Lista</span>{% endblock %}
+
+{% block topbar_acoes %}
+  {% if session.get('tipo') == 'admin' %}
+    <a href="{{ url_for('emprestimos.novo') }}" class="btn btn-sucesso btn-sm">🔖 Novo Empréstimo</a>
+  {% endif %}
+{% endblock %}
+
+{% block conteudo %}
+
+{% if emprestimos %}
+  <div class="card">
+    <div class="tabela-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Livro</th>
+            {% if session.get('tipo') == 'admin' %}
+            <th>Usuário</th>
+            {% endif %}
+            <th>Empréstimo</th>
+            <th>Devolução Prevista</th>
+            <th>Status</th>
+            {% if session.get('tipo') == 'admin' %}
+            <th>Ação</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in emprestimos %}
+          <tr>
+            <td class="texto-suave">{{ emp.id }}</td>
+            <td>
+              <a href="{{ url_for('livros.detalhe', id=emp.livro_id) }}">{{ emp.livro.titulo[:35] }}</a>
+            </td>
+            {% if session.get('tipo') == 'admin' %}
+            <td>{{ emp.usuario.nome }}</td>
+            {% endif %}
+            <td>{{ emp.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+            <td>
+              {{ emp.data_prevista.strftime('%d/%m/%Y') }}
+              {% if emp.status != 'devolvido' and emp.esta_atrasado() %}
+                <br><small style="color: var(--cor-perigo);">{{ emp.dias_atraso() }} dia(s) de atraso</small>
+              {% elif emp.status != 'devolvido' %}
+                <br><small class="texto-suave">{{ emp.dias_restantes() }} dia(s) restantes</small>
+              {% endif %}
+            </td>
+            <td>
+              {% if emp.status == 'devolvido' %}
+                <span class="badge badge-sucesso">Devolvido</span>
+              {% elif emp.esta_atrasado() %}
+                <span class="badge badge-perigo">⚠ Atrasado</span>
+              {% else %}
+                <span class="badge badge-info">Ativo</span>
+              {% endif %}
+            </td>
+            {% if session.get('tipo') == 'admin' %}
+            <td>
+              {% if emp.status != 'devolvido' %}
+                <form method="POST" action="{{ url_for('emprestimos.devolver', id=emp.id) }}"
+                      style="display:inline;"
+                      data-confirmar="Confirmar devolução do livro '{{ emp.livro.titulo }}'?">
+                  <button type="submit" class="btn btn-sucesso btn-sm">↩ Devolver</button>
+                </form>
+              {% else %}
+                <span class="texto-suave" style="font-size:0.8rem;">
+                  {{ emp.data_devolucao.strftime('%d/%m/%Y') }}
+                </span>
+              {% endif %}
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% else %}
+  <div class="vazio card" style="padding: 60px 20px;">
+    <div class="icone">📋</div>
+    <p>Nenhum empréstimo encontrado.</p>
+    {% if session.get('tipo') == 'admin' %}
+      <a href="{{ url_for('emprestimos.novo') }}" class="btn btn-sucesso mt-2">🔖 Realizar Empréstimo</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}
